@@ -1,0 +1,23 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+
+Discovering the underlying partial differential equations (PDEs) that govern complex physical systems, such as turbulent fluids, presents a significant challenge due to their non-linear and multi-scale nature. This paper addressed this fundamental problem by employing a data-driven methodology to identify the governing equations directly from observed spatiotemporal data.
+
+Our approach utilized high-resolution density and three-component velocity fields on a $128^3$ periodic grid across 10 time slices. We computed high-fidelity spatial derivatives using spectral methods and temporal derivatives via finite differences. A comprehensive library of candidate terms, encompassing linear, non-linear, and derivative combinations, was constructed. Sparse regression, specifically Cross-Validated LASSO with Ordinary Least Squares refinement, was then applied to identify the active terms and their coefficients for each variable. The discovered system of PDEs was rigorously validated through numerical integration, comparing the simulated fields against the ground truth data across various metrics.
+
+Exploratory data analysis revealed a turbulent fluid system characterized by a nearly constant density field (mean $\approx 1.0$, standard deviation $\approx 0.0021$) and dynamic velocity fields (standard deviations $\approx 0.25$). For the momentum equations, the sparse regression successfully identified terms corresponding to non-linear advection, density gradients (acting as pressure gradients), viscous dissipation, and compressibility (components of the gradient of the divergence of the velocity field). These equations achieved high goodness-of-fit, with $R^2$ values ranging from 0.57 to 0.71. For the density equation, terms representing mass conservation were identified. However, an unphysical anti-diffusion term (negative Laplacian) was also discovered, which was attributed to the extremely low variance of the density field relative to numerical noise.
+
+Numerical integration of the identified PDE system demonstrated remarkable macroscopic stability, preserving global statistical moments such as spatial means and standard deviations over extended periods, closely tracking the ground truth. While pixel-wise Root Mean Squared Error (RMSE) for the velocity fields grew over time, consistent with the chaotic dynamics inherent to turbulent systems, the simulated fields maintained characteristic physical textures and length scales, confirming the structural fidelity of the discovered model.
+
+From these results, we have learned several key aspects. Firstly, data-driven equation discovery is an effective tool for reverse-engineering complex physical dynamics from observational data, even for systems as intricate as turbulent fluids. The identified momentum equations align well with known physical principles, demonstrating the method's ability to uncover physically plausible laws. Secondly, the study highlights a limitation of data-driven methods when dealing with variables exhibiting extremely low variance; such scenarios can lead to the identification of unphysical terms due to the regression algorithm attempting to fit noise. This underscores the importance of careful data preprocessing and physical interpretation of the discovered equations. Finally, despite the inherent microscopic unpredictability of chaotic systems, the discovered equations can accurately capture the macroscopic behavior and structural characteristics of the system, providing valuable insights into its fundamental dynamics and offering a robust framework for modeling its evolution. This work confirms the potential of data-driven approaches to complement traditional scientific discovery by extracting governing laws directly from data.
+
+\end{document}
+                

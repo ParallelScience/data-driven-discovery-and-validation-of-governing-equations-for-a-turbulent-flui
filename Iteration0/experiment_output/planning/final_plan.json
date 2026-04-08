@@ -1,0 +1,98 @@
+{
+    "sub_tasks": [
+        {
+            "bullet_points": [
+                "Load the data from the specified path /Users/fvillaescusa/Library/CloudStorage/Dropbox/Denario/Brandeis/Fluids/data/system.npy.",
+                "Verify the data shape is (10, 4, 128, 128, 128) and separate it into four distinct variables: v_x, v_y, v_z (indices 0-2), and rho (index 3).",
+                "For representative time slices (initial, middle, final), generate and save 2D heatmap plots of each variable on a central spatial plane (e.g., z=64). Explicitly check these plots for any anomalies or unusual patterns.",
+                "Calculate and plot the temporal evolution of the spatial mean and spatial standard deviation for each of the four variables.",
+                "Generate and save histograms of the value distributions for each variable at a representative time slice.",
+                "Create and save a 2D quiver plot of the velocity field (v_x, v_y) on a central plane for a representative time slice, overlaid with density contours.",
+                "Save the separated variables (rho, v_x, v_y, v_z) into a new .npz file for use in subsequent steps."
+            ],
+            "sub_task": "Data Loading and Exploratory Visualization",
+            "sub_task_agent": "engineer"
+        },
+        {
+            "bullet_points": [
+                "Load the separated variable data saved in the previous step.",
+                "Compute the temporal derivatives d(rho)/dt, d(v_x)/dt, d(v_y)/dt, d(v_z)/dt using a central difference scheme for interior time points (t=1 to t=8). The effective dt is 1.",
+                "Isolate the temporal derivatives for the 8 central time slices (t=1 through t=8) to be used as the target for the regression.",
+                "For each variable and for each of the 8 central time slices, compute all first and second-order spatial derivatives using spectral (FFT-based) methods. Ensure all computations are vectorized for efficiency and verify that the periodicity is correctly handled by the FFT implementation.",
+                "Compute key vector calculus quantities: grad(rho), div(v), curl(v), and laplacian(f) for each variable f.",
+                "Save all computed temporal and spatial derivative fields into a single, organized .npz file for the next step."
+            ],
+            "sub_task": "Computation of Temporal and Spatial Derivatives",
+            "sub_task_agent": "engineer"
+        },
+        {
+            "bullet_points": [
+                "Load the raw variable data and the computed derivative fields.",
+                "Construct a comprehensive library of candidate terms (Theta) for the 8 central time slices, including constant, linear, derivative, and non-linear interaction terms.",
+                "For each candidate term, reshape the (8, 128, 128, 128) data into a single column vector.",
+                "Before normalization, assess and print the condition number of the resulting Theta matrix to check for multicollinearity.",
+                "Normalize each column of the Theta matrix to have unit L2-norm.",
+                "Reshape the target temporal derivatives d(f)/dt into corresponding column vectors Y_f.",
+                "Save the final normalized library matrix Theta, the target vectors Y_f, and a list of strings describing each column in Theta to an .npz file."
+            ],
+            "sub_task": "Construction and Normalization of the Candidate Term Library",
+            "sub_task_agent": "engineer"
+        },
+        {
+            "bullet_points": [
+                "Load the normalized library Theta, the target vectors Y_f, and the library term descriptions.",
+                "For each of the four target variables, perform sparse regression using LassoCV to automatically select a regularization parameter and identify active terms.",
+                "To ensure robustness, if a pysindy library is available, perform a similar sparse identification using its SINDy optimizer and compare the set of identified non-zero coefficients with the LassoCV results. Report on the consistency between methods.",
+                "Print the discovered equation for each variable, listing the terms corresponding to the non-zero coefficients and their values from the primary method (LassoCV).",
+                "Save the identified non-zero coefficients and their corresponding term descriptions for each of the four equations to a results file."
+            ],
+            "sub_task": "Sparse Regression for Equation Discovery",
+            "sub_task_agent": "engineer"
+        },
+        {
+            "bullet_points": [
+                "Load the full library Theta and the list of active terms for each equation from the previous step.",
+                "For each discovered equation, create a reduced library Theta_reduced containing only the active term columns.",
+                "Perform an Ordinary Least Squares (OLS) regression on the reduced system to obtain unbiased coefficient values.",
+                "Calculate and report the standard error for each refined coefficient to estimate its uncertainty.",
+                "Print the final, refined equations with their coefficients and standard errors. Include a brief check on whether the signs and magnitudes of the coefficients are physically plausible (e.g., negative diffusion).",
+                "Save the refined coefficients, their standard errors, and the term descriptions to a final results file."
+            ],
+            "sub_task": "Coefficient Refinement and Uncertainty Estimation",
+            "sub_task_agent": "engineer"
+        },
+        {
+            "bullet_points": [
+                "Load the original data and the final refined equations.",
+                "Implement a numerical solver for the discovered system of PDEs, using the data from t=1 as the initial condition.",
+                "Integrate the system forward in time to generate simulated data.",
+                "Generate and save a single figure with subplots for validation: Side-by-side 2D heatmap comparisons of the simulated vs. ground truth data for each variable at a late time point (e.g., t=8). A subplot comparing the temporal evolution of the spatial average of each variable for both simulation and ground truth.",
+                "Print a comprehensive quantitative report to the console, including the final Root Mean Squared Error (RMSE) for each variable and the temporal evolution of the RMSE, which should also be plotted and saved."
+            ],
+            "sub_task": "Validation of Discovered Equations via Numerical Simulation",
+            "sub_task_agent": "engineer"
+        },
+        {
+            "bullet_points": [
+                "Review the refined equations, coefficients, and uncertainties from Step 5.",
+                "For each equation, write down its final mathematical form and provide a detailed physical interpretation for each term (e.g., advection, diffusion, pressure).",
+                "Discuss the significance of the coefficient values, their signs, and their uncertainties in the context of fluid dynamics.",
+                "Compare the discovered equations to canonical models like the Navier-Stokes equations, highlighting similarities and differences.",
+                "Discuss potential limitations of the discovery process, sources of error (e.g., numerical differentiation, measurement noise), and any key assumptions made."
+            ],
+            "sub_task": "Physical Interpretation of the Discovered Equations",
+            "sub_task_agent": "researcher"
+        },
+        {
+            "bullet_points": [
+                "Synthesize all findings into a coherent Results section for a scientific report.",
+                "Begin with a summary of the data's key features, explicitly referencing the exploratory plots from Step 1.",
+                "Present the final system of PDEs, referencing the physical interpretation from Step 7.",
+                "Discuss the model's predictive accuracy by analyzing the validation results, making explicit reference to the side-by-side comparison plots and the quantitative error metrics (RMSE) from Step 6.",
+                "Conclude with a final assessment of the discovered model, summarizing its physical plausibility, predictive power, and limitations, creating a complete narrative that is supported by all previously generated figures and metrics."
+            ],
+            "sub_task": "Final Report on Results and Validation",
+            "sub_task_agent": "researcher"
+        }
+    ]
+}

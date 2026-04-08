@@ -1,0 +1,75 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+This section details the methodology employed for the data-driven discovery and validation of the governing partial differential equations (PDEs) for the turbulent fluid system. Our approach systematically processes high-resolution spatiotemporal data to construct a library of candidate terms, identifies the most relevant terms using sparse regression, and rigorously validates the discovered equations through numerical integration.
+
+\subsection{Dataset description}
+The dataset consists of a five-dimensional NumPy array with dimensions $(10, 4, 128, 128, 128)$, representing 10 time slices of four physical variables on a $128^3$ periodic spatial grid. The four variables are the three Cartesian velocity components, $v_x$, $v_y$, $v_z$, and the fluid density, $\rho$. The spatial domain is a periodic box of size $L=1$, implying a spatial resolution of $\Delta x = \Delta y = \Delta z = L/128$. The temporal resolution, $\Delta t$, between snapshots is initially treated as arbitrary, with coefficients absorbing any scaling factor.
+
+Exploratory data analysis revealed a system characterized by a nearly constant density field, with a spatial mean of approximately $1.0$ and a standard deviation of $\approx 0.0021$ across all time slices. In contrast, the velocity fields exhibit dynamic, turbulent behavior, with spatial standard deviations of $\sigma_{v_x} \approx 0.23$, $\sigma_{v_y} \approx 0.25$, and $\sigma_{v_z} \approx 0.24$, while their spatial means remain close to zero. Visualizations, including 2D heatmaps of central spatial slices and quiver plots of the velocity field, confirmed the presence of intricate, multi-scale vortical structures characteristic of turbulent flow. The magnitude of the vorticity field, $|\nabla \times \mathbf{v}|$, was also characterized, showing a mean of $8.17$ and a standard deviation of $4.95$.
+
+\subsection{Temporal derivative computation}
+To identify equations of the form $\frac{\partial f}{\partial t} = \dots$, the temporal derivatives for each variable ($v_x, v_y, v_z, \rho$) were computed. A central finite difference scheme was applied for interior time points ($t_1$ to $t_8$):
+\begin{equation}
+\frac{\partial f}{\partial t}(t_i) = \frac{f(t_{i+1}) - f(t_{i-1})}{2 \Delta t}
+\end{equation}
+For these calculations, $\Delta t$ was effectively set to $1$, meaning the discovered coefficients would absorb the true physical time step. The temporal derivatives computed for the first ($t_0$) and last ($t_9$) time slices using forward and backward differences, respectively, were discarded to ensure consistent accuracy and minimize boundary effects in the regression target. Consequently, the subsequent analysis focused on the 8 centrally differenced time slices ($t_1$ to $t_8$).
+
+\subsection{Spatial derivative computation and library construction}
+Given the periodic boundary conditions and high spatial resolution, spatial derivatives were computed using spectral methods based on the Fast Fourier Transform (FFT). For a variable $f$, its spatial derivative in the $x$-direction is obtained by:
+\begin{equation}
+\frac{\partial f}{\partial x} = \mathcal{F}^{-1}(i k_x \mathcal{F}(f))
+\end{equation}
+where $\mathcal{F}$ denotes the FFT, $\mathcal{F}^{-1}$ is the inverse FFT, and $k_x$ are the spatial frequencies. Similar relations were used for $y$ and $z$ derivatives.
+
+A comprehensive library of 66 candidate terms, denoted as $\mathbf{\Theta}$, was constructed for each spatial point and time slice ($t_1$ to $t_8$). This library included:
+\begin{itemize}
+    \item A constant term.
+    \item Linear terms: $\rho, v_x, v_y, v_z$.
+    \item First-order spatial derivatives: $\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}, \frac{\partial f}{\partial z}$ for all variables $f$.
+    \item Second-order spatial derivatives: $\frac{\partial^2 f}{\partial x^2}, \frac{\partial^2 f}{\partial y^2}, \frac{\partial^2 f}{\partial z^2}$ for all variables $f$.
+    \item Mixed second-order spatial derivatives: $\frac{\partial^2 f}{\partial x \partial y}, \frac{\partial^2 f}{\partial x \partial z}, \frac{\partial^2 f}{\partial y \partial z}$ for all variables $f$.
+    \item Laplacian terms: $\nabla^2 f = \frac{\partial^2 f}{\partial x^2} + \frac{\partial^2 f}{\partial y^2} + \frac{\partial^2 f}{\partial z^2}$ for all variables $f$.
+    \item Vector calculus operators: Divergence of the velocity field, $\nabla \cdot \mathbf{v} = \frac{\partial v_x}{\partial x} + \frac{\partial v_y}{\partial y} + \frac{\partial v_z}{\partial z}$, and components of the density gradient, $\nabla \rho = (\frac{\partial \rho}{\partial x}, \frac{\partial \rho}{\partial y}, \frac{\partial \rho}{\partial z})$.
+    \item Non-linear terms: Products of variables (e.g., $\rho v_x, v_x v_y$) and products of variables with their derivatives (e.g., $v_x \frac{\partial v_x}{\partial x}, \rho \nabla \cdot \mathbf{v}$).
+    \item Advection terms: Components of $(\mathbf{v} \cdot \nabla)\mathbf{v}$ and $(\mathbf{v} \cdot \nabla)\rho$, such as $v_x \frac{\partial v_x}{\partial x} + v_y \frac{\partial v_x}{\partial y} + v_z \frac{\partial v_x}{\partial z}$.
+    \item Divergence of flux terms: $\frac{\partial (\rho v_x)}{\partial x}, \frac{\partial (\rho v_y)}{\partial y}, \frac{\partial (\rho v_z)}{\partial z}$.
+\end{itemize}
+All terms in $\mathbf{\Theta}$ were computed for the same 8 time slices and $128^3$ spatial points as the temporal derivatives. Each spatial field for each time slice was reshaped into a 1D vector, and these vectors were concatenated across time slices to form the rows of $\mathbf{\Theta}$. Prior to forming the final $\mathbf{\Theta}$ matrix, each column (representing a candidate term) was normalized to have unit L2-norm to prevent terms with larger magnitudes from dominating the regression process. The resulting $\mathbf{\Theta}$ matrix had dimensions $(8 \times 128^3, 66)$.
+
+\subsection{Sparse regression for equation identification}
+For each target variable $f \in \{\rho, v_x, v_y, v_z\}$, the problem was formulated as a linear system:
+\begin{equation}
+\frac{\partial f}{\partial t} = \mathbf{\Theta} \mathbf{\Xi}_f
+\end{equation}
+where $\frac{\partial f}{\partial t}$ is the column vector of temporal derivatives (reshaped from $8 \times 128^3$ spatial points), and $\mathbf{\Xi}_f$ is a vector of coefficients for the candidate terms in $\mathbf{\Theta}$.
+
+Sparse regression was employed to identify the active terms and their coefficients. Specifically, a Cross-Validated LASSO (LassoCV) algorithm was used to select a sparse set of terms by tuning the regularization parameter. Following the LassoCV selection, the coefficients of the identified terms were refined using Ordinary Least Squares (OLS) regression. This two-step process helps to mitigate the bias introduced by the LASSO regularization, yielding more accurate coefficient values for the selected terms.
+
+\subsection{Model validation}
+The discovered system of PDEs was validated by numerically integrating them forward in time. A custom numerical solver was implemented, utilizing the data from the first time slice for which temporal derivatives were computed ($t=1$) as the initial condition. The integration employed a semi-implicit Crank-Nicolson scheme for the linear operators and an explicit Euler step for the non-linear terms, with a refined sub-grid simulation time step of $\Delta t_{sim} = 0.05$ to ensure numerical stability.
+
+The simulated fields were compared against the original ground truth data using several metrics:
+\begin{itemize}
+    \item \textbf{Macroscopic stability}: The temporal evolution of the spatial means and standard deviations of the simulated fields were plotted and compared with those of the ground truth data. This assessed the model's ability to preserve global statistical moments over extended periods.
+    \item \textbf{Microscopic divergence}: The Root Mean Squared Error (RMSE) between the simulated and ground truth fields was calculated at each time step and plotted as a function of time. This quantified the pixel-wise divergence, which is expected to grow in chaotic systems.
+    \item \textbf{Structural fidelity}: Side-by-side visual comparisons of 2D heatmaps of the simulated and ground truth fields at various time steps were performed. This qualitative assessment aimed to determine if the simulated fields maintained characteristic physical textures, length scales, and energy distributions of the original turbulent flow.
+\end{itemize}
+
+\subsection{Evaluation metrics}
+The primary evaluation metrics employed were:
+\begin{itemize}
+    \item \textbf{Coefficient of Determination ($R^2$)}: Used to quantify the goodness-of-fit of the sparse regression models for each equation, indicating the proportion of variance in the temporal derivatives explained by the identified terms.
+    \item \textbf{Root Mean Squared Error (RMSE)}: Used during the validation phase to measure the pixel-wise difference between the numerically integrated fields and the ground truth data over time.
+\end{itemize}
+Physical plausibility of the identified terms and the stability of the numerical integration were also critical qualitative evaluation criteria.
+
+\end{document}
+                

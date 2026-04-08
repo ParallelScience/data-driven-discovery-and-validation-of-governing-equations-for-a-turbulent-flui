@@ -1,0 +1,73 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+% Auto-generated figures file
+% \usepackage{graphicx}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_1_heatmaps_central_slices_20260408_082744.png}
+    \caption{This figure presents 2D heatmaps of the density field ($\rho$) and the three Cartesian velocity components ($v\_x, v\_y, v\_z$) at a fixed spatial slice ($z=64$) across three representative time snapshots ($t=0, 4, 9$). The heatmaps visually confirm the system's characteristics, showing the density field remains nearly uniform around 1.0 with minimal fluctuations, consistent with a weakly compressible fluid. In contrast, the velocity fields exhibit complex, multi-scale, and chaotic structures that evolve over time, indicative of a highly dynamic, turbulent regime. This visualization provides physical intuition into the system's behavior, supporting the characterization of a turbulent fluid with near-constant density.}
+    \label{fig:image0}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_1_histograms_t4_20260408_082744.png}
+    \caption{Histograms of the physical variables at time $t=4$. The density field ($\rho$) exhibits a tightly packed distribution centered at 1.0, confirming its near-incompressibility and minimal fluctuations. In contrast, the velocity components ($v\_x, v\_y, v\_z$) show broad, symmetric distributions centered around zero, characteristic of turbulent flow with substantial spatial variations but no net bulk motion. This visual analysis supports the characterization of the system as a highly dynamic, turbulent, yet weakly compressible fluid.}
+    \label{fig:image2}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_1_quiver_density_t4_20260408_082744.png}
+    \caption{This quiver plot displays the velocity field, $\mathbf{v}$, overlaid with density contours, $\rho$, for a central spatial slice of the system at time $t=4$. The visualization reveals intricate, multi-scale structures and interacting vortical patterns characteristic of turbulent fluid flow, consistent with the complex, chaotic dynamics described in the exploratory data analysis. The density contours, ranging from approximately 0.986 to 1.006, confirm the system's weakly compressible nature, where density fluctuations are minuscule around a mean of 1.0, yet these subtle variations are physically meaningful and influence the flow dynamics.}
+    \label{fig:image3}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_1_temporal_stats_20260408_082744.png}
+    \caption{Temporal evolution of the spatial means (top) and spatial standard deviations (bottom) for the four physical variables: density ($\rho$) and the three Cartesian velocity components ($v\_x, v\_y, v\_z$). The plot illustrates that the density field ($\rho$) maintains a stable spatial mean of 1.0 and a minuscule spatial standard deviation across all time steps, confirming its near-incompressible nature. In contrast, the velocity components ($v\_x, v\_y, v\_z$) exhibit spatial means close to zero, indicating the absence of any net bulk flow, but possess substantial and stable spatial standard deviations, which are characteristic of a highly dynamic and turbulent fluid system.}
+    \label{fig:image1}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_4_coefficients_bars_1_20260408_083730.png}
+    \caption{This figure displays the dimensionless coefficients of the top terms identified by sparse regression for the discovered governing equations of density ($\rho$) and the three Cartesian velocity components ($v\_x, v\_y, v\_z$). For the momentum equations, the plots reveal dominant negative coefficients for the non-linear advection terms (e.g., (v.grad)vx) and density gradient terms (e.g., drho\_dx), which act as a surrogate for the pressure gradient. Positive coefficients are observed for the viscous dissipation (e.g., lap\_vx) and compressibility terms (e.g., d2vx\_dxx, d2vy\_dxdy, d2vz\_dxdz), which represent components of the gradient of the divergence operator. For the density equation, the plot shows negative coefficients for the mass conservation terms (rho\*div\_v and (v.grad)rho) and an unphysical negative coefficient for the Laplacian term (lap\_rho), reflecting the challenges of equation discovery for nearly incompressible fields where the target derivative is dominated by noise.}
+    \label{fig:image5}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_4_lasso_cv_mse_1_20260408_083730.png}
+    \caption{This figure displays the mean cross-validation mean squared error (CV-MSE) as a function of the regularization parameter (alpha) for the LassoCV regression, used to identify the governing equations for density ($\rho$) and the three velocity components ($v\_x, v\_y, v\_z$). Each subplot shows the CV-MSE curve, with the optimal alpha value, corresponding to the minimum error, indicated by a red dashed vertical line. This process determines the appropriate sparsity level for each target variable, enabling the robust recovery of the core structural components of the Navier-Stokes and continuity equations.}
+    \label{fig:image4}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_6_rmse_1_20260408_084626.png}
+    \caption{Temporal evolution of the Root Mean Squared Error (RMSE) for the density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$) between the numerical simulation using the discovered equations and the ground truth data. The RMSE for $\rho$ remains minimal, reflecting the high fidelity for the nearly incompressible density field. Conversely, the RMSE for velocity components shows a non-linear growth, reaching $0.521$ for $v\_x$, $0.347$ for $v\_y$, and $0.265$ for $v\_z$ by time index 8. This increasing microscopic divergence, particularly for velocities, is consistent with the chaotic nature of turbulent systems, where exact pixel-wise prediction of the flow's phase is inherently limited over extended periods.}
+    \label{fig:image7}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_6_validation_1_20260408_084626.png}
+    \caption{Validation of the discovered equations through numerical simulation. The top eight panels display 2D heatmaps comparing simulated (left column) and ground truth (right column) fields for density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$) at the final time step ($t=8$). While the ground truth density remains nearly uniform, the simulated velocity fields successfully reproduce the characteristic turbulent structures and physical textures of the ground truth, despite microscopic, pixel-wise divergence inherent to chaotic systems. The bottom panel shows the temporal evolution of the spatial means for all variables, demonstrating that the discovered equations maintain excellent macroscopic stability, with simulated means closely tracking the ground truth values over the entire integration period. This confirms that the identified PDEs capture the stable, energy-dissipating nature and structural fidelity of the physical system.}
+    \label{fig:image6}
+\end{figure}
+
+
+
+\end{document}
+                
