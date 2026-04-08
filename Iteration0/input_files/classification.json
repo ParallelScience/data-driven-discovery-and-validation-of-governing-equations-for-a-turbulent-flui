@@ -1,0 +1,9 @@
+{
+  "primary_category": "physics.flu-dyn",
+  "secondary_categories": [
+    "physics.comp-ph",
+    "physics.data-an",
+    "cs.LG"
+  ],
+  "justification": "The paper focuses on identifying governing equations for turbulent fluid systems, which is the core of fluid dynamics. The methodology relies heavily on computational physics (numerical integration, spectral methods) and data analysis/machine learning (sparse regression) to achieve these results."
+}
